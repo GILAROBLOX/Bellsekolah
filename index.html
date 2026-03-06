@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bell Sekolah Otomatis</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  :root {
+    --bg: #E3DBBB;
+    --font: #AEB784;
+    --header: #41431B;
+    --accent: #7A7D3A;
+    --card: #EDE8D0;
+    --border: #C8C49E;
+    --danger: #8B4513;
+    --success: #5A6B1E;
+    --shadow: rgba(65,67,27,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--font); min-height:100vh; }
+
+  /* ======== LOGIN ======== */
+  #login-screen {
+    position:fixed; inset:0; background:var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    z-index:9999; transition:opacity .5s, visibility .5s;
+  }
+  #login-screen.hidden { opacity:0; visibility:hidden; }
+  .login-box {
+    background:var(--card); border-radius:24px;
+    padding:48px 40px; text-align:center; max-width:420px; width:90%;
+    box-shadow:0 20px 60px var(--shadow);
+    border:1px solid var(--border);
+  }
+  .login-box .bell-icon { font-size:56px; margin-bottom:16px; display:block; animation: swing 2s ease-in-out infinite; }
+  @keyframes swing { 0%,100%{transform:rotate(-8deg)} 50%{transform:rotate(8deg)} }
+  .login-box h1 { font-family:'Playfair Display',serif; font-size:28px; color:var(--header); margin-bottom:8px; }
+  .login-box p { font-size:14px; color:var(--font); opacity:.8; margin-bottom:36px; }
+  .login-btns { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .login-btn {
+    padding:16px 12px; border-radius:14px; border:2px solid transparent;
+    font-family:'DM Sans',sans-serif; font-size:15px; font-weight:600;
+    cursor:pointer; transition:all .25s; display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .login-btn .btn-icon { font-size:28px; }
+  .btn-guest { background:var(--bg); border-color:var(--border); color:var(--font); }
+  .btn-guest:hover { background:var(--border); border-color:var(--accent); }
+  .btn-admin { background:var(--header); color:var(--bg); border-color:var(--header); }
+  .btn-admin:hover { background:var(--accent); }
+
+  /* Admin password modal */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(65,67,27,.45);
+    display:flex; align-items:center; justify-content:center; z-index:10000;
+    opacity:0; visibility:hidden; transition:all .3s;
+  }
+  .modal-overlay.show { opacity:1; visibility:visible; }
+  .modal-box {
+    background:var(--card); border-radius:20px; padding:32px 28px;
+    max-width:360px; width:90%; box-shadow:0 16px 48px var(--shadow);
+    border:1px solid var(--border); transform:translateY(-20px); transition:transform .3s;
+  }
+  .modal-overlay.show .modal-box { transform:translateY(0); }
+  .modal-box h3 { font-family:'Playfair Display',serif; color:var(--header); margin-bottom:8px; font-size:20px; }
+  .modal-box p { font-size:13px; color:var(--font); opacity:.75; margin-bottom:20px; }
+  .modal-box input {
+    width:100%; padding:12px 16px; border-radius:10px; border:1.5px solid var(--border);
+    background:var(--bg); font-family:'DM Sans',sans-serif; font-size:15px; color:var(--header);
+    outline:none; transition:border-color .2s; margin-bottom:16px;
+  }
+  .modal-box input:focus { border-color:var(--accent); }
+  .modal-btns { display:flex; gap:10px; }
+  .btn-sm {
+    flex:1; padding:10px; border-radius:10px; border:none; cursor:pointer;
+    font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; transition:all .2s;
+  }
+  .btn-cancel { background:var(--bg); color:var(--font); border:1.5px solid var(--border); }
+  .btn-confirm { background:var(--header); color:var(--bg); }
+  .btn-confirm:hover { background:var(--accent); }
+  .error-msg { color:var(--danger); font-size:12px; margin-top:6px; display:none; }
+
+  /* ======== MAIN APP ======== */
+  #app { display:none; flex-direction:column; min-height:100vh; }
+  #app.visible { display:flex; }
+
+  /* Header */
+  header {
+    background:var(--header); color:var(--bg);
+    padding:0 24px; position:sticky; top:0; z-index:100;
+    box-shadow:0 4px 20px var(--shadow);
+  }
+  .header-inner { max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; height:64px; }
+  .header-logo { display:flex; align-items:center; gap:10px; font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:var(--bg); text-decoration:none; }
+  .header-logo .logo-icon { font-size:28px; animation: swing 2s ease-in-out infinite; display:inline-block; }
+  nav { display:flex; align-items:center; gap:4px; }
+  nav a {
+    color:var(--bg); text-decoration:none; padding:8px 14px; border-radius:8px;
+    font-size:14px; font-weight:500; transition:all .2s; opacity:.8;
+  }
+  nav a:hover, nav a.active { background:rgba(227,219,187,.15); opacity:1; }
+  .user-badge {
+    background:rgba(227,219,187,.2); border-radius:20px; padding:6px 14px;
+    font-size:13px; font-weight:600; color:var(--bg); cursor:pointer;
+    display:flex; align-items:center; gap:6px; transition:all .2s;
+  }
+  .user-badge:hover { background:rgba(227,219,187,.3); }
+  .hamburger { display:none; background:none; border:none; cursor:pointer; flex-direction:column; gap:5px; padding:4px; }
+  .hamburger span { display:block; width:22px; height:2px; background:var(--bg); border-radius:2px; transition:all .3s; }
+  .mobile-nav {
+    display:none; position:fixed; top:64px; left:0; right:0;
+    background:var(--header); padding:12px 24px 20px; z-index:99;
+    box-shadow:0 10px 30px var(--shadow); flex-direction:column; gap:4px;
+  }
+  .mobile-nav.open { display:flex; }
+  .mobile-nav a {
+    color:var(--bg); text-decoration:none; padding:10px 14px; border-radius:10px;
+    font-size:15px; font-weight:500; opacity:.85; transition:all .2s;
+  }
+  .mobile-nav a:hover, .mobile-nav a.active { background:rgba(227,219,187,.15); opacity:1; }
+
+  /* Main content */
+  main { flex:1; max-width:1100px; margin:0 auto; width:100%; padding:32px 24px; }
+
+  /* Pages */
+  .page { display:none; }
+  .page.active { display:block; animation:fadeUp .35s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ---- HOME PAGE ---- */
+  .home-hero { text-align:center; padding:40px 0 32px; }
+  .big-clock {
+    font-family:'Playfair Display',serif; font-size:clamp(48px,10vw,96px);
+    color:var(--header); font-weight:700; letter-spacing:2px; line-height:1;
+    margin-bottom:8px;
+  }
+  .big-date { font-size:16px; color:var(--font); opacity:.8; margin-bottom:32px; }
+  .day-badge {
+    display:inline-block; background:var(--header); color:var(--bg);
+    padding:6px 20px; border-radius:20px; font-size:13px; font-weight:600;
+    margin-bottom:40px; letter-spacing:1px;
+  }
+  .start-alarm-btn {
+    background:var(--header); color:var(--bg); border:none; cursor:pointer;
+    padding:18px 48px; border-radius:16px; font-family:'Playfair Display',serif;
+    font-size:20px; font-weight:700; letter-spacing:.5px;
+    box-shadow:0 8px 32px rgba(65,67,27,.35);
+    transition:all .3s; display:inline-flex; align-items:center; gap:10px;
+  }
+  .start-alarm-btn:hover { background:var(--accent); transform:translateY(-2px); box-shadow:0 12px 40px rgba(65,67,27,.4); }
+  .start-alarm-btn.active-alarm { background:var(--danger); }
+  .start-alarm-btn.active-alarm:hover { background:#A0522D; }
+
+  /* Next bell card */
+  .next-bell-card {
+    background:var(--card); border-radius:20px; padding:24px 28px;
+    border:1.5px solid var(--border); margin-top:32px;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
+    box-shadow:0 4px 20px var(--shadow);
+  }
+  .next-bell-card .label { font-size:13px; opacity:.7; margin-bottom:4px; }
+  .next-bell-card .value { font-family:'Playfair Display',serif; font-size:22px; color:var(--header); font-weight:600; }
+  .countdown-display { font-size:28px; font-weight:700; color:var(--accent); font-family:'Playfair Display',serif; }
+  .active-mode-tag { background:var(--header); color:var(--bg); padding:4px 14px; border-radius:10px; font-size:12px; font-weight:600; }
+
+  /* Schedule popup */
+  .schedule-popup-overlay {
+    position:fixed; inset:0; background:rgba(65,67,27,.4);
+    display:flex; align-items:flex-start; justify-content:center;
+    z-index:1000; padding-top:80px;
+    opacity:0; visibility:hidden; transition:all .3s;
+  }
+  .schedule-popup-overlay.show { opacity:1; visibility:visible; }
+  .schedule-popup {
+    background:var(--card); border-radius:20px; padding:28px 24px;
+    width:90%; max-width:480px; box-shadow:0 20px 60px var(--shadow);
+    border:1px solid var(--border);
+    transform:translateY(-30px); transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .schedule-popup-overlay.show .schedule-popup { transform:translateY(0); }
+  .popup-title { font-family:'Playfair Display',serif; color:var(--header); font-size:20px; margin-bottom:6px; }
+  .popup-subtitle { font-size:13px; color:var(--font); opacity:.75; margin-bottom:20px; }
+  .mode-options { display:grid; gap:12px; }
+  .mode-option {
+    background:var(--bg); border:2px solid var(--border); border-radius:14px;
+    padding:16px 18px; cursor:pointer; transition:all .25s; text-align:left;
+  }
+  .mode-option:hover { border-color:var(--accent); background:var(--card); }
+  .mode-option.selected { border-color:var(--header); background:rgba(65,67,27,.08); }
+  .mode-option .mode-name { font-weight:600; color:var(--header); font-size:15px; margin-bottom:2px; }
+  .mode-option .mode-info { font-size:12px; color:var(--font); opacity:.7; }
+  .popup-actions { display:flex; gap:10px; margin-top:20px; }
+  .btn-primary { background:var(--header); color:var(--bg); border:none; padding:12px 24px; border-radius:12px; font-family:'DM Sans',sans-serif; font-weight:600; font-size:14px; cursor:pointer; transition:all .2s; flex:1; }
+  .btn-primary:hover { background:var(--accent); }
+  .btn-outline { background:transparent; color:var(--font); border:1.5px solid var(--border); padding:12px 24px; border-radius:12px; font-family:'DM Sans',sans-serif; font-weight:600; font-size:14px; cursor:pointer; transition:all .2s; }
+  .btn-outline:hover { border-color:var(--accent); }
+
+  /* ---- JADWAL PAGE ---- */
+  .page-header { margin-bottom:28px; }
+  .page-header h2 { font-family:'Playfair Display',serif; font-size:32px; color:var(--header); margin-bottom:6px; }
+  .page-header p { font-size:14px; opacity:.7; }
+  .schedule-tabs { display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+  .tab-btn {
+    padding:10px 20px; border-radius:10px; border:1.5px solid var(--border);
+    background:transparent; color:var(--font); font-family:'DM Sans',sans-serif;
+    font-size:14px; font-weight:500; cursor:pointer; transition:all .2s;
+  }
+  .tab-btn.active { background:var(--header); color:var(--bg); border-color:var(--header); }
+  .tab-btn:hover:not(.active) { border-color:var(--accent); }
+  .schedule-table-wrap { background:var(--card); border-radius:16px; overflow:hidden; border:1.5px solid var(--border); box-shadow:0 4px 20px var(--shadow); }
+  table { width:100%; border-collapse:collapse; }
+  thead { background:var(--header); }
+  thead th { color:var(--bg); padding:14px 20px; text-align:left; font-size:13px; font-weight:600; letter-spacing:.5px; }
+  tbody tr { border-bottom:1px solid var(--border); transition:background .2s; }
+  tbody tr:last-child { border-bottom:none; }
+  tbody tr:hover { background:rgba(174,183,132,.1); }
+  tbody td { padding:14px 20px; font-size:14px; }
+  .status-tag {
+    display:inline-block; padding:4px 12px; border-radius:8px; font-size:12px; font-weight:600;
+  }
+  .status-masuk { background:rgba(90,107,30,.15); color:#5A6B1E; }
+  .status-istirahat { background:rgba(174,183,132,.25); color:#7A7D3A; }
+  .status-pulang { background:rgba(139,69,19,.15); color:#8B4513; }
+
+  /* ---- SUARA PAGE ---- */
+  .sounds-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; margin-bottom:24px; }
+  .sound-card {
+    background:var(--card); border-radius:16px; padding:20px;
+    border:1.5px solid var(--border); box-shadow:0 4px 16px var(--shadow); transition:all .25s;
+  }
+  .sound-card:hover { box-shadow:0 8px 28px var(--shadow); transform:translateY(-2px); }
+  .sound-card .sound-name { font-weight:600; color:var(--header); font-size:15px; margin-bottom:4px; }
+  .sound-card .sound-type { font-size:12px; color:var(--font); opacity:.6; margin-bottom:14px; }
+  .sound-card .sound-actions { display:flex; gap:8px; align-items:center; }
+  .play-btn {
+    background:var(--header); color:var(--bg); border:none; border-radius:10px;
+    padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s;
+    display:flex; align-items:center; gap:6px;
+  }
+  .play-btn:hover { background:var(--accent); }
+  .default-tag { background:var(--header); color:var(--bg); font-size:11px; font-weight:600; padding:3px 10px; border-radius:6px; }
+  .use-tag { background:rgba(90,107,30,.15); color:#5A6B1E; font-size:11px; font-weight:600; padding:3px 10px; border-radius:6px; cursor:pointer; border:none; transition:all .2s; }
+  .use-tag:hover { background:rgba(90,107,30,.3); }
+  .active-sound-tag { background:var(--success); color:white; font-size:11px; font-weight:600; padding:3px 10px; border-radius:6px; }
+
+  /* ---- ADMIN DASHBOARD ---- */
+  .admin-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; margin-bottom:32px; }
+  .stat-card {
+    background:var(--card); border-radius:16px; padding:20px 22px;
+    border:1.5px solid var(--border); box-shadow:0 4px 16px var(--shadow);
+  }
+  .stat-card .stat-icon { font-size:32px; margin-bottom:10px; }
+  .stat-card .stat-num { font-family:'Playfair Display',serif; font-size:36px; color:var(--header); font-weight:700; }
+  .stat-card .stat-label { font-size:13px; opacity:.7; margin-top:4px; }
+
+  /* Admin manage sections */
+  .section-card { background:var(--card); border-radius:20px; padding:24px; border:1.5px solid var(--border); box-shadow:0 4px 16px var(--shadow); margin-bottom:24px; }
+  .section-card h3 { font-family:'Playfair Display',serif; color:var(--header); font-size:20px; margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+  .add-btn {
+    background:var(--header); color:var(--bg); border:none; padding:10px 20px;
+    border-radius:12px; font-family:'DM Sans',sans-serif; font-weight:600; font-size:14px;
+    cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:6px;
+  }
+  .add-btn:hover { background:var(--accent); }
+  .admin-table-actions { display:flex; gap:6px; }
+  .edit-btn { background:rgba(174,183,132,.25); color:var(--accent); border:none; padding:6px 14px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; transition:all .2s; }
+  .edit-btn:hover { background:rgba(174,183,132,.4); }
+  .del-btn { background:rgba(139,69,19,.12); color:var(--danger); border:none; padding:6px 14px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; transition:all .2s; }
+  .del-btn:hover { background:rgba(139,69,19,.25); }
+
+  /* Upload sound section */
+  .upload-zone {
+    border:2px dashed var(--border); border-radius:14px; padding:32px;
+    text-align:center; cursor:pointer; transition:all .25s; background:var(--bg);
+  }
+  .upload-zone:hover { border-color:var(--accent); background:rgba(174,183,132,.08); }
+  .upload-zone .upload-icon { font-size:40px; margin-bottom:8px; }
+  .upload-zone p { font-size:14px; color:var(--font); opacity:.7; margin-bottom:4px; }
+  .upload-zone small { font-size:12px; opacity:.5; }
+  #file-input { display:none; }
+
+  /* Form inputs */
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  .form-group { display:flex; flex-direction:column; gap:6px; }
+  .form-group label { font-size:13px; font-weight:600; color:var(--header); }
+  .form-group input, .form-group select {
+    padding:10px 14px; border-radius:10px; border:1.5px solid var(--border);
+    background:var(--bg); font-family:'DM Sans',sans-serif; font-size:14px; color:var(--header);
+    outline:none; transition:border-color .2s;
+  }
+  .form-group input:focus, .form-group select:focus { border-color:var(--accent); }
+  @media(max-width:520px) { .form-row { grid-template-columns:1fr; } }
+
+  /* Notification toast */
+  #toast {
+    position:fixed; bottom:24px; right:24px; background:var(--header); color:var(--bg);
+    padding:12px 20px; border-radius:12px; font-size:14px; font-weight:600;
+    box-shadow:0 8px 24px var(--shadow); z-index:9999;
+    transform:translateX(120%); transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+    max-width:280px;
+  }
+  #toast.show { transform:translateX(0); }
+
+  /* Alarm ring overlay */
+  #ring-overlay {
+    position:fixed; inset:0; background:rgba(65,67,27,.7);
+    display:flex; align-items:center; justify-content:center; z-index:9998;
+    opacity:0; visibility:hidden; transition:all .3s;
+  }
+  #ring-overlay.show { opacity:1; visibility:visible; }
+  .ring-box {
+    background:var(--card); border-radius:28px; padding:40px 36px; text-align:center;
+    max-width:360px; width:90%; box-shadow:0 24px 64px var(--shadow);
+    border:2px solid var(--header);
+  }
+  .ring-bell { font-size:72px; animation: ring-anim .3s ease-in-out infinite alternate; display:block; margin-bottom:12px; }
+  @keyframes ring-anim { from{transform:rotate(-15deg)} to{transform:rotate(15deg)} }
+  .ring-box h2 { font-family:'Playfair Display',serif; color:var(--header); font-size:24px; margin-bottom:8px; }
+  .ring-box p { color:var(--font); opacity:.8; font-size:15px; margin-bottom:24px; }
+  .ring-dismiss { background:var(--header); color:var(--bg); border:none; padding:14px 40px; border-radius:14px; font-family:'DM Sans',sans-serif; font-weight:700; font-size:16px; cursor:pointer; transition:all .2s; }
+  .ring-dismiss:hover { background:var(--accent); }
+
+  /* Footer */
+  footer { background:var(--header); color:var(--bg); padding:20px 24px; text-align:center; font-size:13px; opacity:.85; }
+
+  /* Responsive */
+  @media(max-width:768px) {
+    nav { display:none; }
+    .hamburger { display:flex; }
+    .header-logo span { display:none; }
+    main { padding:20px 16px; }
+    .home-hero { padding:24px 0 20px; }
+    .next-bell-card { flex-direction:column; text-align:center; }
+  }
+  @media(max-width:480px) {
+    .login-btns { grid-template-columns:1fr 1fr; }
+    .sounds-grid { grid-template-columns:1fr; }
+    .admin-grid { grid-template-columns:1fr 1fr; }
+  }
+
+
+  /* Bootstrap Icons sizing */
+  .bi { vertical-align: -0.125em; }
+  .bell-icon .bi { font-size: 56px; }
+  .btn-icon .bi { font-size: 26px; display: block; }
+  .logo-icon .bi { font-size: 26px; }
+  .ring-bell .bi { font-size: 72px; display: block; }
+  .upload-icon .bi { font-size: 40px; display: block; margin-bottom: 8px; }
+  .stat-icon .bi { font-size: 30px; }
+  .page-header h2 .bi { font-size: 28px; vertical-align: middle; }
+  .section-card h3 .bi { font-size: 20px; vertical-align: middle; }
+  /* scrollbar */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:var(--bg); }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="login-screen">
+  <div class="login-box">
+    <span class="bell-icon"><i class="bi bi-bell-fill"></i></span>
+    <h1>Bell Sekolah</h1>
+    <p>Sistem Alarm Otomatis — Pilih mode akses Anda</p>
+    <div class="login-btns">
+      <button class="login-btn btn-guest" onclick="loginAs('guest')">
+        <span class="btn-icon"><i class="bi bi-person-fill"></i></span>
+        <span>Guest</span>
+        <small style="font-size:11px;font-weight:400;opacity:.7">Lihat Jadwal</small>
+      </button>
+      <button class="login-btn btn-admin" onclick="showAdminLogin()">
+        <span class="btn-icon"><i class="bi bi-tools"></i></span>
+        <span>Admin</span>
+        <small style="font-size:11px;font-weight:400;opacity:.8">Kelola Sistem</small>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Password Modal -->
+<div class="modal-overlay" id="admin-modal">
+  <div class="modal-box">
+    <h3><i class="bi bi-shield-lock-fill" style="margin-right:8px"></i>Login Admin</h3>
+    <p>Masukkan password untuk mengakses dashboard admin</p>
+    <input type="password" id="admin-pass" placeholder="Password admin..." onkeydown="if(event.key==='Enter')confirmAdmin()">
+    <p class="error-msg" id="pass-error">Password salah. Coba lagi.</p>
+    <div class="modal-btns">
+      <button class="btn-sm btn-cancel" onclick="closeAdminModal()">Batal</button>
+      <button class="btn-sm btn-confirm" onclick="confirmAdmin()">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app">
+  <header>
+    <div class="header-inner">
+      <a href="#" class="header-logo" onclick="navigate('home')">
+        <span class="logo-icon"><i class="bi bi-bell-fill"></i></span>
+        <span>Bell Sekolah</span>
+      </a>
+      <nav id="main-nav">
+        <a href="#" onclick="navigate('home')" data-page="home">Home</a>
+        <a href="#" onclick="navigate('jadwal')" data-page="jadwal">Daftar Jadwal</a>
+        <a href="#" onclick="navigate('suara')" data-page="suara">Daftar Suara</a>
+        <span id="admin-nav-link" style="display:none">
+          <a href="#" onclick="navigate('admin')" data-page="admin">Dashboard Admin</a>
+        </span>
+      </nav>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="user-badge" onclick="logout()">
+          <span id="user-icon"><i class="bi bi-person-fill"></i></span>
+          <span id="user-label">Guest</span>
+          <i class="bi bi-box-arrow-left" style="opacity:.6;font-size:11px"></i>
+        </div>
+        <button class="hamburger" id="hamburger" onclick="toggleMobileNav()">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="#" onclick="navigate('home');toggleMobileNav()" data-page="home"><i class="bi bi-house-fill"></i> Home</a>
+    <a href="#" onclick="navigate('jadwal');toggleMobileNav()" data-page="jadwal"><i class="bi bi-calendar3"></i> Daftar Jadwal</a>
+    <a href="#" onclick="navigate('suara');toggleMobileNav()" data-page="suara"><i class="bi bi-volume-up-fill"></i> Daftar Suara</a>
+    <span id="admin-mobile-nav" style="display:none">
+      <a href="#" onclick="navigate('admin');toggleMobileNav()" data-page="admin"><i class="bi bi-speedometer2"></i> Dashboard Admin</a>
+    </span>
+  </div>
+
+  <main>
+    <!-- ===== HOME PAGE ===== -->
+    <div class="page active" id="page-home">
+      <div class="home-hero">
+        <div class="big-clock" id="clock">--:--:--</div>
+        <div class="big-date" id="date-display">Loading...</div>
+        <div class="day-badge" id="day-badge">---</div>
+        <br>
+        <button class="start-alarm-btn" id="alarm-btn" onclick="toggleAlarmPopup()">
+          <i class="bi bi-bell-fill"></i> Mulai Alarm Sekolah
+        </button>
+        <div id="alarm-status" style="margin-top:16px;font-size:14px;color:var(--accent);font-weight:600;display:none">
+          <i class="bi bi-check-circle-fill"></i> Alarm Aktif — Mode: <span id="active-mode-name">—</span>
+          <button onclick="stopAlarm()" style="margin-left:12px;background:var(--danger);color:white;border:none;padding:4px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">Stop</button>
+        </div>
+      </div>
+
+      <div class="next-bell-card" id="next-bell-info" style="display:none">
+        <div>
+          <div class="label">Jadwal Berikutnya</div>
+          <div class="value" id="next-bell-name">—</div>
+        </div>
+        <div>
+          <div class="label">Waktu</div>
+          <div class="value" id="next-bell-time">—</div>
+        </div>
+        <div>
+          <div class="countdown-display" id="countdown-text">—</div>
+          <div style="font-size:11px;opacity:.6;text-align:center">menuju bell</div>
+        </div>
+        <div>
+          <div class="active-mode-tag" id="mode-tag">—</div>
+        </div>
+      </div>
+
+      <!-- Today's mini schedule -->
+      <div style="margin-top:28px">
+        <h3 style="font-family:'Playfair Display',serif;color:var(--header);font-size:18px;margin-bottom:14px"><i class="bi bi-list-check" style="margin-right:6px"></i>Jadwal Hari Ini</h3>
+        <div id="today-schedule-list" style="display:grid;gap:8px"></div>
+      </div>
+    </div>
+
+    <!-- ===== JADWAL PAGE ===== -->
+    <div class="page" id="page-jadwal">
+      <div class="page-header">
+        <h2><i class="bi bi-calendar3" style="margin-right:10px"></i>Daftar Jadwal</h2>
+        <p>Lihat semua jadwal bell sekolah berdasarkan mode hari</p>
+      </div>
+      <div class="schedule-tabs" id="jadwal-tabs"></div>
+      <div id="jadwal-table-container"></div>
+    </div>
+
+    <!-- ===== SUARA PAGE ===== -->
+    <div class="page" id="page-suara">
+      <div class="page-header">
+        <h2><i class="bi bi-volume-up-fill" style="margin-right:10px"></i>Daftar Suara</h2>
+        <p>Semua file suara bell yang tersedia dalam sistem</p>
+      </div>
+      <div class="sounds-grid" id="sounds-grid"></div>
+    </div>
+
+    <!-- ===== ADMIN PAGE ===== -->
+    <div class="page" id="page-admin">
+      <div class="page-header">
+        <h2><i class="bi bi-speedometer2" style="margin-right:10px"></i>Dashboard Admin</h2>
+        <p>Kelola jadwal dan suara sistem bell sekolah</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="admin-grid" id="admin-stats"></div>
+
+      <!-- Kelola Suara -->
+      <div class="section-card">
+        <h3><i class="bi bi-volume-up-fill" style="margin-right:8px"></i>Kelola Suara</h3>
+        <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+          <input type="file" id="file-input" accept=".mp3,audio/*" onchange="handleFileUpload(event)">
+          <div class="upload-icon"><i class="bi bi-folder2-open"></i></div>
+          <p>Klik untuk memilih file suara dari penyimpanan lokal</p>
+          <small>Format: MP3, WAV, OGG, M4A</small>
+        </div>
+        <div id="admin-sounds-list" style="margin-top:16px;display:grid;gap:10px"></div>
+      </div>
+
+      <!-- Kelola Jadwal -->
+      <div class="section-card">
+        <h3><i class="bi bi-calendar-week" style="margin-right:8px"></i>Kelola Mode Jadwal</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+          <div class="schedule-tabs" id="admin-jadwal-tabs" style="margin-bottom:0"></div>
+          <button class="add-btn" onclick="showAddModeModal()"><i class="bi bi-plus-lg"></i> Tambah Mode</button>
+        </div>
+        <div id="admin-schedule-table"></div>
+        <button class="add-btn" onclick="showAddScheduleModal()" style="margin-top:14px"><i class="bi bi-plus-lg"></i> Tambah Jadwal</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <i class="bi bi-bell-fill"></i> Bell Sekolah Otomatis &nbsp;|&nbsp; Sistem Alarm Digital
+  </footer>
+</div>
+
+<!-- Schedule Mode Popup -->
+<div class="schedule-popup-overlay" id="mode-popup">
+  <div class="schedule-popup">
+    <div class="popup-title"><i class="bi bi-bell-fill" style="margin-right:8px"></i>Pilih Mode Jadwal</div>
+    <div class="popup-subtitle">Pilih mode jadwal yang sesuai dengan hari ini</div>
+    <div class="mode-options" id="mode-options-list"></div>
+    <div class="popup-actions">
+      <button class="btn-outline" onclick="closePopup()">Batal</button>
+      <button class="btn-primary" onclick="startAlarmWithMode()">Mulai Alarm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Mode Modal -->
+<div class="modal-overlay" id="add-mode-modal">
+  <div class="modal-box">
+    <h3><i class="bi bi-plus-circle-fill" style="margin-right:8px"></i>Tambah Mode Jadwal</h3>
+    <p>Buat mode jadwal baru untuk hari khusus</p>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>Nama Mode</label>
+      <input type="text" id="new-mode-name" placeholder="cth: Senin-Jumat, Sabtu, Ujian...">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-sm btn-cancel" onclick="closeModal('add-mode-modal')">Batal</button>
+      <button class="btn-sm btn-confirm" onclick="addNewMode()">Tambah</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Schedule Modal -->
+<div class="modal-overlay" id="add-schedule-modal">
+  <div class="modal-box" style="max-width:440px">
+    <h3 id="sched-modal-title"><i class="bi bi-plus-circle-fill" style="margin-right:8px"></i>Tambah Jadwal</h3>
+    <p>Isi detail waktu dan keterangan jadwal bell</p>
+    <input type="hidden" id="edit-sched-id">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Waktu</label>
+        <input type="time" id="sched-time">
+      </div>
+      <div class="form-group">
+        <label>Mode</label>
+        <select id="sched-mode-select"></select>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>Keterangan</label>
+      <input type="text" id="sched-label" placeholder="cth: Jam Masuk Pertama">
+    </div>
+    <div class="form-group" style="margin-bottom:16px">
+      <label>Jenis</label>
+      <select id="sched-type">
+        <option value="masuk">Masuk</option>
+        <option value="istirahat">Istirahat</option>
+        <option value="pulang">Pulang</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:16px">
+      <label><i class="bi bi-volume-up-fill"></i> Suara Bell</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="sched-sound-select" style="flex:1">
+          <option value="default">Bell Sekolah Default</option>
+        </select>
+        <button type="button" onclick="previewSound(document.getElementById('sched-sound-select').value)"
+          style="background:var(--accent);color:var(--bg);border:none;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap"><i class="bi bi-play-fill"></i> Coba</button>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-sm btn-cancel" onclick="closeModal('add-schedule-modal')">Batal</button>
+      <button class="btn-sm btn-confirm" onclick="saveSchedule()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ring Overlay -->
+<div id="ring-overlay">
+  <div class="ring-box">
+    <span class="ring-bell"><i class="bi bi-bell-fill"></i></span>
+    <h2 id="ring-title">Waktunya Bell!</h2>
+    <p id="ring-desc">Jam masuk sekolah</p>
+    <button class="ring-dismiss" onclick="dismissRing()">Tutup</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ===================== STATE & STORAGE =====================
+const ADMIN_PASSWORD = 'admin123';
+let currentUser = null; // 'guest' | 'admin'
+let currentPage = 'home';
+let alarmActive = false;
+let selectedModeKey = null;
+let alarmInterval = null;
+let lastRungTime = null;
+let currentAudio = null;
+
+const DEFAULT_DATA = {
+  schedules: {
+    'senin-jumat': {
+      name: 'Senin – Jumat',
+      items: [
+        {id:'sj1', time:'07:20', label:'Jam Masuk Pertama', type:'masuk', soundId:'default'},
+        {id:'sj2', time:'09:20', label:'Istirahat Pertama', type:'istirahat', soundId:'default'},
+        {id:'sj3', time:'09:40', label:'Jam Masuk Kedua', type:'masuk', soundId:'default'},
+        {id:'sj4', time:'12:20', label:'Istirahat Kedua', type:'istirahat', soundId:'default'},
+        {id:'sj5', time:'13:00', label:'Jam Masuk Ketiga', type:'masuk', soundId:'default'},
+        {id:'sj6', time:'15:00', label:'Jam Pulang', type:'pulang', soundId:'default'},
+      ]
+    },
+    'sabtu': {
+      name: 'Sabtu',
+      items: [
+        {id:'sa1', time:'07:45', label:'Jam Masuk Pertama', type:'masuk', soundId:'default'},
+        {id:'sa2', time:'09:15', label:'Istirahat', type:'istirahat', soundId:'default'},
+        {id:'sa3', time:'09:30', label:'Jam Masuk Kedua', type:'masuk', soundId:'default'},
+        {id:'sa4', time:'10:30', label:'Jam Pulang', type:'pulang', soundId:'default'},
+      ]
+    }
+  },
+  sounds: [
+    {id:'default', name:'Bell Sekolah Default', type:'default', dataUrl:null}
+  ],
+  activeSoundId: 'default'
+};
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem('bell_sekolah_data');
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveData(data) {
+  try { localStorage.setItem('bell_sekolah_data', JSON.stringify(data)); } catch(e) { showToast('<i class="bi bi-exclamation-triangle-fill"></i> Storage penuh, data suara mungkin tidak tersimpan'); }
+}
+
+let appData = loadData();
+
+// ===================== LOGIN =====================
+function loginAs(role) {
+  currentUser = role;
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app').classList.add('visible');
+  document.getElementById('user-label').textContent = role === 'admin' ? 'Admin' : 'Guest';
+  document.getElementById('user-icon').innerHTML = role === 'admin' ? '<i class="bi bi-tools"></i>' : '<i class="bi bi-person-fill"></i>';
+  const adminNav = document.getElementById('admin-nav-link');
+  const adminMobileNav = document.getElementById('admin-mobile-nav');
+  if(role === 'admin') { adminNav.style.display=''; adminMobileNav.style.display=''; }
+  else { adminNav.style.display='none'; adminMobileNav.style.display='none'; }
+  initApp();
+}
+
+function showAdminLogin() {
+  document.getElementById('admin-pass').value = '';
+  document.getElementById('pass-error').style.display = 'none';
+  document.getElementById('admin-modal').classList.add('show');
+  setTimeout(()=>document.getElementById('admin-pass').focus(),200);
+}
+
+function closeAdminModal() {
+  document.getElementById('admin-modal').classList.remove('show');
+}
+
+function confirmAdmin() {
+  const pass = document.getElementById('admin-pass').value;
+  if(pass === ADMIN_PASSWORD) {
+    closeAdminModal();
+    loginAs('admin');
+  } else {
+    document.getElementById('pass-error').style.display = 'block';
+    document.getElementById('admin-pass').value = '';
+    document.getElementById('admin-pass').focus();
+  }
+}
+
+function logout() {
+  stopAlarm();
+  currentUser = null;
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('login-screen').classList.remove('hidden');
+}
+
+// ===================== NAVIGATION =====================
+function navigate(page) {
+  if(page === 'admin' && currentUser !== 'admin') return;
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('nav a, .mobile-nav a').forEach(a=>{
+    a.classList.toggle('active', a.dataset.page === page);
+  });
+  renderPage(page);
+  return false;
+}
+
+function toggleMobileNav() {
+  document.getElementById('mobile-nav').classList.toggle('open');
+}
+
+// ===================== INIT =====================
+function initApp() {
+  startClock();
+  renderPage('home');
+}
+
+function renderPage(page) {
+  if(page === 'home') renderHome();
+  else if(page === 'jadwal') renderJadwal();
+  else if(page === 'suara') renderSuara();
+  else if(page === 'admin') renderAdmin();
+}
+
+// ===================== CLOCK =====================
+function startClock() {
+  updateClock();
+  // Sync ke detik tepat agar lebih presisi
+  const now = new Date();
+  const msUntilNextSecond = 1000 - now.getMilliseconds();
+  setTimeout(() => {
+    updateClock();
+    setInterval(updateClock, 1000);
+  }, msUntilNextSecond);
+}
+
+const DAYS = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+  document.getElementById('date-display').textContent = `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('day-badge').innerHTML = now.getDay() === 6 ? '<i class="bi bi-calendar3"></i> SABTU' : `<i class="bi bi-calendar3"></i> ${DAYS[now.getDay()].toUpperCase()}`;
+  if(alarmActive) checkAlarm(now);
+  updateCountdown(now);
+}
+
+// ===================== HOME =====================
+function renderHome() {
+  renderTodaySchedule();
+}
+
+function renderTodaySchedule() {
+  const container = document.getElementById('today-schedule-list');
+  const mode = alarmActive && selectedModeKey ? selectedModeKey : getDefaultModeForToday();
+  const sched = appData.schedules[mode];
+  if(!sched) { container.innerHTML='<p style="opacity:.6;font-size:14px">Tidak ada jadwal tersedia.</p>'; return; }
+  const now = new Date();
+  const nowMins = now.getHours()*60+now.getMinutes();
+  container.innerHTML = sched.items.map(item=>{
+    const [h,m] = item.time.split(':').map(Number);
+    const itemMins = h*60+m;
+    const past = itemMins < nowMins;
+    const typeColors = {masuk:'status-masuk',istirahat:'status-istirahat',pulang:'status-pulang'};
+    return `<div style="background:var(--card);border-radius:12px;padding:14px 18px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;opacity:${past?'.5':'1'}">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:20px">${item.type==='masuk'?'<i class="bi bi-door-open-fill"></i>':item.type==='istirahat'?'<i class="bi bi-cup-hot-fill"></i>':'<i class="bi bi-house-door-fill"></i>'}</span>
+        <div>
+          <div style="font-weight:600;color:var(--header);font-size:14px">${item.label}</div>
+          <div class="status-tag ${typeColors[item.type]}" style="margin-top:2px">${item.type.charAt(0).toUpperCase()+item.type.slice(1)}</div>
+        </div>
+      </div>
+      <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--header);font-weight:600">${item.time}</div>
+    </div>`;
+  }).join('');
+}
+
+function getDefaultModeForToday() {
+  const day = new Date().getDay();
+  if(day === 6 && appData.schedules['sabtu']) return 'sabtu';
+  return Object.keys(appData.schedules)[0];
+}
+
+// ===================== ALARM =====================
+function toggleAlarmPopup() {
+  if(alarmActive) { stopAlarm(); return; }
+  renderModeOptions();
+  document.getElementById('mode-popup').classList.add('show');
+}
+
+function renderModeOptions() {
+  const container = document.getElementById('mode-options-list');
+  container.innerHTML = Object.entries(appData.schedules).map(([key,sched])=>`
+    <div class="mode-option ${selectedModeKey===key?'selected':''}" onclick="selectMode('${key}')" data-key="${key}">
+      <div class="mode-name"><i class=\"bi bi-calendar3\"></i> ${sched.name}</div>
+      <div class="mode-info">${sched.items.length} jadwal bell • ${sched.items[0].time} — ${sched.items[sched.items.length-1].time}</div>
+    </div>
+  `).join('');
+  if(!selectedModeKey) selectMode(getDefaultModeForToday());
+}
+
+function selectMode(key) {
+  selectedModeKey = key;
+  document.querySelectorAll('.mode-option').forEach(el=>{
+    el.classList.toggle('selected', el.dataset.key === key);
+  });
+}
+
+function closePopup() {
+  document.getElementById('mode-popup').classList.remove('show');
+}
+
+function startAlarmWithMode() {
+  if(!selectedModeKey) return;
+  alarmActive = true;
+  lastRungTime = null;
+  closePopup();
+  document.getElementById('alarm-btn').classList.add('active-alarm');
+  document.getElementById('alarm-btn').innerHTML = '<i class="bi bi-bell-slash-fill"></i> Alarm Aktif';
+  document.getElementById('alarm-status').style.display='block';
+  document.getElementById('active-mode-name').textContent = appData.schedules[selectedModeKey].name;
+  document.getElementById('next-bell-info').style.display='flex';
+  renderTodaySchedule();
+  showToast(`<i class="bi bi-check-circle-fill"></i> Alarm aktif — ${appData.schedules[selectedModeKey].name}`);
+}
+
+function stopAlarm() {
+  alarmActive = false;
+  selectedModeKey = null;
+  lastRungTime = null;
+  document.getElementById('alarm-btn').classList.remove('active-alarm');
+  document.getElementById('alarm-btn').innerHTML = '<i class="bi bi-bell-fill"></i> Mulai Alarm Sekolah';
+  document.getElementById('alarm-status').style.display='none';
+  document.getElementById('next-bell-info').style.display='none';
+  if(currentAudio) { currentAudio.pause(); currentAudio=null; }
+  showToast('<i class="bi bi-stop-circle-fill"></i> Alarm dihentikan');
+}
+
+function checkAlarm(now) {
+  if(!selectedModeKey) return;
+  const sched = appData.schedules[selectedModeKey];
+  if(!sched) return;
+  // Hanya cek di detik ke-0 saja agar presisi
+  if(now.getSeconds() !== 0) return;
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const timeStr = `${h}:${m}`;
+  if(lastRungTime === timeStr) return;
+  const match = sched.items.find(item => item.time === timeStr);
+  if(match) {
+    lastRungTime = timeStr;
+    ringBell(match);
+    const lastItem = sched.items[sched.items.length-1];
+    if(match.id === lastItem.id) {
+      setTimeout(()=>{ stopAlarm(); showToast('<i class="bi bi-check-circle-fill"></i> Jadwal selesai — alarm berhenti otomatis'); }, 5000);
+    }
+  }
+}
+
+function ringBell(schedItem) {
+  playBellSound(schedItem.soundId || null);
+  document.getElementById('ring-title').textContent = schedItem.label;
+  document.getElementById('ring-desc').textContent = `Waktu: ${schedItem.time} • ${schedItem.type.charAt(0).toUpperCase()+schedItem.type.slice(1)}`;
+  document.getElementById('ring-overlay').classList.add('show');
+}
+
+function dismissRing() {
+  document.getElementById('ring-overlay').classList.remove('show');
+  if(currentAudio) { currentAudio.pause(); currentAudio=null; }
+}
+
+function playBellSound(soundId) {
+  const sid = soundId || appData.activeSoundId || 'default';
+  const activeSound = appData.sounds.find(s=>s.id===sid) || appData.sounds.find(s=>s.id==='default');
+  if(activeSound && activeSound.dataUrl) {
+    try {
+      if(currentAudio) { currentAudio.pause(); currentAudio=null; }
+      currentAudio = new Audio(activeSound.dataUrl);
+      currentAudio.play().catch(()=>{});
+    } catch(e) {}
+  } else {
+    // Fallback: generate beep using Web Audio API
+    try {
+      const ctx = new (window.AudioContext||window.webkitAudioContext)();
+      function beep(freq, start, dur) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = freq;
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0.3, ctx.currentTime+start);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+start+dur);
+        osc.start(ctx.currentTime+start);
+        osc.stop(ctx.currentTime+start+dur);
+      }
+      beep(880,0,0.3); beep(880,0.35,0.3); beep(880,0.7,0.3); beep(1100,1.1,0.6);
+    } catch(e) {}
+  }
+}
+
+// ===================== COUNTDOWN =====================
+function updateCountdown(now) {
+  if(!alarmActive || !selectedModeKey) return;
+  const sched = appData.schedules[selectedModeKey];
+  if(!sched) return;
+  const nowMins = now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+  let next = null;
+  for(const item of sched.items) {
+    const [h,m] = item.time.split(':').map(Number);
+    const itemMins = h*60+m;
+    if(itemMins > nowMins) { next = item; break; }
+  }
+  if(next) {
+    const [h,m] = next.time.split(':').map(Number);
+    const diff = (h*60+m)*60 - (now.getHours()*3600+now.getMinutes()*60+now.getSeconds());
+    const hrs = Math.floor(diff/3600), mins = Math.floor((diff%3600)/60), secs = diff%60;
+    document.getElementById('next-bell-name').textContent = next.label;
+    document.getElementById('next-bell-time').textContent = next.time;
+    document.getElementById('countdown-text').textContent = `${hrs>0?hrs+'j ':'' }${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+    document.getElementById('mode-tag').textContent = appData.schedules[selectedModeKey].name;
+  } else {
+    document.getElementById('next-bell-name').textContent = 'Semua jadwal selesai';
+    document.getElementById('countdown-text').textContent = '—';
+  }
+}
+
+// ===================== JADWAL PAGE =====================
+function renderJadwal() {
+  const tabs = document.getElementById('jadwal-tabs');
+  const container = document.getElementById('jadwal-table-container');
+  const keys = Object.keys(appData.schedules);
+  if(!keys.length) { container.innerHTML='<p>Belum ada jadwal.</p>'; return; }
+  let activeMode = keys[0];
+  function render(key) {
+    activeMode = key;
+    tabs.innerHTML = keys.map(k=>`<button class="tab-btn ${k===key?'active':''}" onclick="renderJadwal_setTab('${k}')">${appData.schedules[k].name}</button>`).join('');
+    const sched = appData.schedules[key];
+    const typeColors = {masuk:'status-masuk',istirahat:'status-istirahat',pulang:'status-pulang'};
+    container.innerHTML = `<div class="schedule-table-wrap"><table>
+      <thead><tr><th>#</th><th>Waktu</th><th>Keterangan</th><th>Jenis</th><th><i class="bi bi-volume-up-fill"></i> Suara</th></tr></thead>
+      <tbody>${sched.items.map((item,i)=>{
+        const snd = appData.sounds.find(s=>s.id===(item.soundId||'default')) || appData.sounds[0];
+        return `<tr>
+          <td><span style="font-weight:600;color:var(--accent)">${i+1}</span></td>
+          <td><span style="font-family:'Playfair Display',serif;font-size:17px;font-weight:600;color:var(--header)">${item.time}</span></td>
+          <td>${item.label}</td>
+          <td><span class="status-tag ${typeColors[item.type]}">${item.type.charAt(0).toUpperCase()+item.type.slice(1)}</span></td>
+          <td><span style="font-size:12px;opacity:.75"><i class=\"bi bi-music-note-beamed\"></i> ${snd?snd.name:'Default'}</span></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>`;
+  }
+  window.renderJadwal_setTab = render;
+  render(activeMode);
+}
+
+// ===================== SUARA PAGE =====================
+function renderSuara() {
+  const grid = document.getElementById('sounds-grid');
+  grid.innerHTML = appData.sounds.map(s=>`
+    <div class="sound-card">
+      <div class="sound-name"><i class=\"bi bi-music-note-beamed\"></i> ${s.name}</div>
+      <div class="sound-type">${s.type==='default'?'Suara Default':'Suara Kustom (Lokal)'}</div>
+      <div class="sound-actions">
+        <button class="play-btn" onclick="previewSound('${s.id}')"><i class="bi bi-play-fill"></i> Putar</button>
+        ${s.id===appData.activeSoundId
+          ? '<span class="active-sound-tag"><i class=\"bi bi-check-lg\"></i> Aktif</span>'
+          : `<button class="use-tag" onclick="setActiveSound('${s.id}')">Gunakan</button>`}
+      </div>
+    </div>
+  `).join('');
+}
+
+function previewSound(id) {
+  const s = appData.sounds.find(x=>x.id===id);
+  if(!s || !s.dataUrl) { ringBell({label:'Preview',time:'--:--',type:'masuk'}); return; }
+  try {
+    if(currentAudio) currentAudio.pause();
+    currentAudio = new Audio(s.dataUrl);
+    currentAudio.play();
+  } catch(e) {}
+}
+
+function setActiveSound(id) {
+  appData.activeSoundId = id;
+  saveData(appData);
+  renderSuara();
+  if(currentPage==='admin') renderAdmin();
+  showToast('<i class="bi bi-check-circle-fill"></i> Suara aktif diperbarui');
+}
+
+// ===================== ADMIN PAGE =====================
+function renderAdmin() {
+  const totalSchedules = Object.values(appData.schedules).reduce((a,b)=>a+b.items.length,0);
+  document.getElementById('admin-stats').innerHTML = `
+    <div class="stat-card"><div class=\"stat-icon\"><i class=\"bi bi-calendar3\"></i></div><div class="stat-num">${Object.keys(appData.schedules).length}</div><div class="stat-label">Mode Jadwal</div></div>
+    <div class="stat-card"><div class=\"stat-icon\"><i class=\"bi bi-alarm-fill\"></i></div><div class="stat-num">${totalSchedules}</div><div class="stat-label">Total Jadwal Bell</div></div>
+    <div class="stat-card"><div class=\"stat-icon\"><i class=\"bi bi-volume-up-fill\"></i></div><div class="stat-num">${appData.sounds.length}</div><div class="stat-label">File Suara</div></div>
+    <div class="stat-card"><div class=\"stat-icon\"><i class=\"bi bi-check-circle-fill\"></i></div><div class="stat-num">${appData.sounds.find(s=>s.id===appData.activeSoundId)?.name||'Default'}</div><div class="stat-label">Suara Aktif</div></div>
+  `;
+  renderAdminSounds();
+  renderAdminSchedule();
+}
+
+function renderAdminSounds() {
+  document.getElementById('admin-sounds-list').innerHTML = appData.sounds.map(s=>`
+    <div style="background:var(--bg);border-radius:12px;padding:14px 18px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>
+        <div style="font-weight:600;color:var(--header);font-size:14px"><i class=\"bi bi-music-note-beamed\"></i> ${s.name}</div>
+        <div style="font-size:12px;opacity:.6">${s.type==='default'?'Suara Default':'Kustom'} ${s.id===appData.activeSoundId?'• <i class=\"bi bi-check-lg\"></i> Aktif':''}</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="play-btn" onclick="previewSound('${s.id}')" style="font-size:12px;padding:6px 12px"><i class="bi bi-play-fill"></i> Putar</button>
+        ${s.id!=='default'?`<button class="del-btn" onclick="deleteSound('${s.id}')">Hapus</button>`:''}
+        ${s.id!==appData.activeSoundId?`<button class="edit-btn" onclick="setActiveSound('${s.id}')">Aktifkan</button>`:'<span class="active-sound-tag">Aktif</span>'}
+      </div>
+    </div>
+  `).join('') || '<p style="opacity:.6;font-size:14px">Belum ada suara tambahan.</p>';
+}
+
+function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith('audio/')) { showToast('<i class="bi bi-exclamation-triangle-fill"></i> File harus berupa audio'); return; }
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const id = 'custom_' + Date.now();
+    appData.sounds.push({ id, name:file.name.replace(/\.[^.]+$/,''), type:'custom', dataUrl:ev.target.result });
+    saveData(appData);
+    renderAdmin();
+    renderSuara();
+    showToast(`<i class="bi bi-check-circle-fill"></i> Suara "${file.name}" berhasil ditambahkan`);
+  };
+  reader.readAsDataURL(file);
+  e.target.value='';
+}
+
+function deleteSound(id) {
+  appData.sounds = appData.sounds.filter(s=>s.id!==id);
+  if(appData.activeSoundId===id) appData.activeSoundId='default';
+  saveData(appData);
+  renderAdmin();
+  renderSuara();
+  showToast('<i class="bi bi-trash3-fill"></i> Suara dihapus');
+}
+
+// ---- Admin Schedule ----
+let adminCurrentMode = null;
+
+function renderAdminSchedule() {
+  const keys = Object.keys(appData.schedules);
+  if(!adminCurrentMode || !appData.schedules[adminCurrentMode]) adminCurrentMode = keys[0];
+  const tabs = document.getElementById('admin-jadwal-tabs');
+  tabs.innerHTML = keys.map(k=>`<button class="tab-btn ${k===adminCurrentMode?'active':''}" onclick="adminSetTab('${k}')">${appData.schedules[k].name}</button>`).join('');
+  const sched = appData.schedules[adminCurrentMode];
+  const typeColors = {masuk:'status-masuk',istirahat:'status-istirahat',pulang:'status-pulang'};
+  const soundOptions = appData.sounds.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('admin-schedule-table').innerHTML = sched ? `
+    <div class="schedule-table-wrap" style="overflow-x:auto"><table style="min-width:650px">
+      <thead><tr><th>#</th><th>Waktu</th><th>Keterangan</th><th>Jenis</th><th><i class="bi bi-volume-up-fill"></i> Suara</th><th>Aksi</th></tr></thead>
+      <tbody>${sched.items.map((item,i)=>{
+        const itemSound = appData.sounds.find(s=>s.id===(item.soundId||'default'));
+        return `<tr>
+          <td><span style="font-weight:600;color:var(--accent)">${i+1}</span></td>
+          <td><span style="font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:var(--header)">${item.time}</span></td>
+          <td>${item.label}</td>
+          <td><span class="status-tag ${typeColors[item.type]}">${item.type.charAt(0).toUpperCase()+item.type.slice(1)}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <select onchange="changeItemSound('${adminCurrentMode}','${item.id}',this.value)"
+                style="padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg);font-family:'DM Sans',sans-serif;font-size:12px;color:var(--header);outline:none;max-width:140px">
+                ${appData.sounds.map(s=>`<option value="${s.id}" ${(item.soundId||'default')===s.id?'selected':''}>${s.name}</option>`).join('')}
+              </select>
+              <button onclick="previewSound('${item.soundId||'default'}')" title="Putar preview"
+                style="background:var(--accent);color:var(--bg);border:none;border-radius:7px;padding:5px 9px;font-size:11px;cursor:pointer"><i class="bi bi-play-fill"></i></button>
+            </div>
+          </td>
+          <td><div class="admin-table-actions">
+            <button class="edit-btn" onclick="editSchedule('${adminCurrentMode}','${item.id}')">Edit</button>
+            <button class="del-btn" onclick="deleteScheduleItem('${adminCurrentMode}','${item.id}')">Hapus</button>
+          </div></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>
+    ${keys.length>1?`<button class="del-btn" onclick="deleteMode('${adminCurrentMode}')" style="margin-top:10px"><i class=\"bi bi-trash3-fill\"></i> Hapus Mode "${sched.name}"</button>`:''}
+  ` : '';
+}
+
+window.adminSetTab = function(key) { adminCurrentMode = key; renderAdminSchedule(); };
+
+function showAddModeModal() {
+  document.getElementById('new-mode-name').value='';
+  document.getElementById('add-mode-modal').classList.add('show');
+  setTimeout(()=>document.getElementById('new-mode-name').focus(),200);
+}
+
+function addNewMode() {
+  const name = document.getElementById('new-mode-name').value.trim();
+  if(!name) { showToast('<i class="bi bi-exclamation-triangle-fill"></i> Nama mode tidak boleh kosong'); return; }
+  const key = 'mode_' + Date.now();
+  appData.schedules[key] = { name, items:[] };
+  adminCurrentMode = key;
+  saveData(appData);
+  closeModal('add-mode-modal');
+  renderAdmin();
+  showToast(`<i class="bi bi-check-circle-fill"></i> Mode "${name}" ditambahkan`);
+}
+
+function deleteMode(key) {
+  if(Object.keys(appData.schedules).length<=1) { showToast('<i class="bi bi-exclamation-triangle-fill"></i> Harus ada minimal 1 mode jadwal'); return; }
+  delete appData.schedules[key];
+  adminCurrentMode = null;
+  saveData(appData);
+  renderAdmin();
+  showToast('<i class="bi bi-trash3-fill"></i> Mode dihapus');
+}
+
+function changeItemSound(modeKey, itemId, soundId) {
+  const item = appData.schedules[modeKey]?.items.find(i=>i.id===itemId);
+  if(item) { item.soundId = soundId; saveData(appData); showToast('<i class="bi bi-check-circle-fill"></i> Suara jadwal diperbarui'); }
+}
+
+function showAddScheduleModal() {
+  document.getElementById('sched-modal-title').innerHTML='<i class="bi bi-plus-circle-fill" style="margin-right:8px"></i>Tambah Jadwal';
+  document.getElementById('edit-sched-id').value='';
+  document.getElementById('sched-time').value='';
+  document.getElementById('sched-label').value='';
+  document.getElementById('sched-type').value='masuk';
+  const modeSelect = document.getElementById('sched-mode-select');
+  modeSelect.innerHTML = Object.entries(appData.schedules).map(([k,v])=>`<option value="${k}" ${k===adminCurrentMode?'selected':''}>${v.name}</option>`).join('');
+  modeSelect.disabled = false;
+  const soundSelect = document.getElementById('sched-sound-select');
+  soundSelect.innerHTML = appData.sounds.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  soundSelect.value = 'default';
+  document.getElementById('add-schedule-modal').classList.add('show');
+}
+
+function editSchedule(modeKey, itemId) {
+  const item = appData.schedules[modeKey].items.find(i=>i.id===itemId);
+  if(!item) return;
+  document.getElementById('sched-modal-title').innerHTML='<i class="bi bi-pencil-fill" style="margin-right:8px"></i>Edit Jadwal';
+  document.getElementById('edit-sched-id').value=itemId;
+  document.getElementById('sched-time').value=item.time;
+  document.getElementById('sched-label').value=item.label;
+  document.getElementById('sched-type').value=item.type;
+  const modeSelect = document.getElementById('sched-mode-select');
+  modeSelect.innerHTML = Object.entries(appData.schedules).map(([k,v])=>`<option value="${k}" ${k===modeKey?'selected':''}>${v.name}</option>`).join('');
+  modeSelect.disabled = true;
+  const soundSelect = document.getElementById('sched-sound-select');
+  soundSelect.innerHTML = appData.sounds.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  soundSelect.value = item.soundId || 'default';
+  document.getElementById('add-schedule-modal').classList.add('show');
+}
+
+function saveSchedule() {
+  const time = document.getElementById('sched-time').value;
+  const label = document.getElementById('sched-label').value.trim();
+  const type = document.getElementById('sched-type').value;
+  const modeKey = document.getElementById('sched-mode-select').value;
+  const soundId = document.getElementById('sched-sound-select').value;
+  const editId = document.getElementById('edit-sched-id').value;
+  if(!time||!label) { showToast('<i class="bi bi-exclamation-triangle-fill"></i> Lengkapi semua field'); return; }
+  if(editId) {
+    const sched = appData.schedules[modeKey];
+    const item = sched.items.find(i=>i.id===editId);
+    if(item) { item.time=time; item.label=label; item.type=type; item.soundId=soundId; }
+  } else {
+    const id = 'item_'+Date.now();
+    appData.schedules[modeKey].items.push({id,time,label,type,soundId});
+  }
+  // Sort by time
+  for(const k of Object.keys(appData.schedules)) {
+    appData.schedules[k].items.sort((a,b)=>a.time.localeCompare(b.time));
+  }
+  document.getElementById('sched-mode-select').disabled=false;
+  saveData(appData);
+  closeModal('add-schedule-modal');
+  renderAdmin();
+  showToast('<i class="bi bi-check-circle-fill"></i> Jadwal disimpan');
+}
+
+function deleteScheduleItem(modeKey, itemId) {
+  appData.schedules[modeKey].items = appData.schedules[modeKey].items.filter(i=>i.id!==itemId);
+  saveData(appData);
+  renderAdmin();
+  showToast('<i class="bi bi-trash3-fill"></i> Jadwal dihapus');
+}
+
+// ===================== UTILS =====================
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el=>{
+  el.addEventListener('click',function(e){ if(e.target===this) { this.classList.remove('show'); document.getElementById('sched-mode-select').disabled=false; } });
+});
+document.getElementById('mode-popup').addEventListener('click',function(e){ if(e.target===this) closePopup(); });
+</script>
+</body>
+</html>
