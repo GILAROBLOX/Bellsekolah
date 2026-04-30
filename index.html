@@ -632,26 +632,122 @@ let currentAudio = null;
 
 const DEFAULT_DATA = {
   schedules: {
-    'senin-jumat': {
-      name: 'Senin – Jumat',
+
+    // ---- SENIN ----
+    'senin': {
+      name: 'Senin',
       items: [
-        {id:'sj1', time:'07:20', label:'Jam Masuk Pertama', type:'masuk', soundId:'default'},
-        {id:'sj2', time:'09:20', label:'Istirahat Pertama', type:'istirahat', soundId:'default'},
-        {id:'sj3', time:'09:40', label:'Jam Masuk Kedua', type:'masuk', soundId:'default'},
-        {id:'sj4', time:'12:20', label:'Istirahat Kedua', type:'istirahat', soundId:'default'},
-        {id:'sj5', time:'13:00', label:'Jam Masuk Ketiga', type:'masuk', soundId:'default'},
-        {id:'sj6', time:'15:00', label:'Jam Pulang', type:'pulang', soundId:'default'},
+        {id:'sn1',  time:'07:00', label:'Jam 1 — Upacara Bendera',        type:'masuk',     soundId:'default'},
+        {id:'sn2',  time:'07:55', label:'Jam 2 — PKK (MH)',               type:'masuk',     soundId:'default'},
+        {id:'sn3',  time:'08:35', label:'Jam 3 — PKK (MH)',               type:'masuk',     soundId:'default'},
+        {id:'sn4',  time:'09:15', label:'Istirahat',                      type:'istirahat', soundId:'default'},
+        {id:'sn5',  time:'09:35', label:'Jam 5 — BK (PS)',                type:'masuk',     soundId:'default'},
+        {id:'sn6',  time:'10:15', label:'Jam 6 — PKNS (IS)',              type:'masuk',     soundId:'default'},
+        {id:'sn7',  time:'10:55', label:'Jam 7 — PKNS (IS)',              type:'masuk',     soundId:'default'},
+        {id:'sn8',  time:'11:35', label:'Jam 8 — BD (HN)',                type:'masuk',     soundId:'default'},
+        {id:'sn9',  time:'12:15', label:'ISOMA (Istirahat + Sholat)',     type:'istirahat', soundId:'default'},
+        {id:'sn10', time:'13:00', label:'Jam 10 — BD (HN)',               type:'masuk',     soundId:'default'},
+        {id:'sn11', time:'13:40', label:'Jam 11 — BD (HN)',               type:'masuk',     soundId:'default'},
+        {id:'sn12', time:'14:20', label:'Jam 12 — BD (HN)',               type:'masuk',     soundId:'default'},
+        {id:'sn13', time:'15:00', label:'Jam 13 — BD (HN)',               type:'masuk',     soundId:'default'},
+        {id:'sn14', time:'15:40', label:'Pulang',                         type:'pulang',    soundId:'default'},
       ]
     },
+
+    // ---- SELASA ----
+    'selasa': {
+      name: 'Selasa',
+      items: [
+        {id:'sl1',  time:'07:00', label:'Jam 1 — Pengajian',              type:'masuk',     soundId:'default'},
+        {id:'sl2',  time:'07:20', label:'Jam 2 — PW (HN)',                type:'masuk',     soundId:'default'},
+        {id:'sl3',  time:'08:00', label:'Jam 3 — PW (HN)',                type:'masuk',     soundId:'default'},
+        {id:'sl4',  time:'08:40', label:'Jam 4 — PW (HN)',                type:'masuk',     soundId:'default'},
+        {id:'sl5',  time:'09:20', label:'Istirahat',                      type:'istirahat', soundId:'default'},
+        {id:'sl6',  time:'09:40', label:'Jam 6 — PW (HN)',                type:'masuk',     soundId:'default'},
+        {id:'sl7',  time:'10:20', label:'Jam 7 — Sej. Indo (ANH)',        type:'masuk',     soundId:'default'},
+        {id:'sl8',  time:'11:00', label:'Jam 8 — Sej. Indo (ANH)',        type:'masuk',     soundId:'default'},
+        {id:'sl9',  time:'11:40', label:'Jam 9 — B. Inggris (RNI)',       type:'masuk',     soundId:'default'},
+        {id:'sl10', time:'12:20', label:'ISOMA (Istirahat + Sholat)',     type:'istirahat', soundId:'default'},
+        {id:'sl11', time:'13:00', label:'Jam 11 — B. Inggris (RNI)',      type:'masuk',     soundId:'default'},
+        {id:'sl12', time:'13:40', label:'Jam 12 — B. Inggris (RNI)',      type:'masuk',     soundId:'default'},
+        {id:'sl13', time:'14:20', label:'Jam 13 — B. Indonesia (DS)',     type:'masuk',     soundId:'default'},
+        {id:'sl14', time:'15:00', label:'Jam 14 — B. Indonesia (DS)',     type:'masuk',     soundId:'default'},
+        {id:'sl15', time:'15:40', label:'Pulang',                         type:'pulang',    soundId:'default'},
+      ]
+    },
+
+    // ---- RABU ----
+    'rabu': {
+      name: 'Rabu',
+      items: [
+        {id:'rb1',  time:'07:00', label:'Jam 1 — Kokurikuler Pramuka',   type:'masuk',     soundId:'default'},
+        {id:'rb2',  time:'07:35', label:'Jam 2 — Kokurikuler Pramuka',   type:'masuk',     soundId:'default'},
+        {id:'rb3',  time:'08:10', label:'Jam 3 — Kokurikuler',           type:'masuk',     soundId:'default'},
+        {id:'rb4',  time:'08:45', label:'Istirahat',                      type:'istirahat', soundId:'default'},
+        {id:'rb5',  time:'09:00', label:'Jam 5 — MTK (LN)',              type:'masuk',     soundId:'default'},
+        {id:'rb6',  time:'09:40', label:'Jam 6 — MTK (LN)',              type:'masuk',     soundId:'default'},
+        {id:'rb7',  time:'10:20', label:'Jam 7 — PKK (MH)',              type:'masuk',     soundId:'default'},
+        {id:'rb8',  time:'11:00', label:'Jam 8 — PKK (MH)',              type:'masuk',     soundId:'default'},
+        {id:'rb9',  time:'11:40', label:'Jam 9 — PKK (MH)',              type:'masuk',     soundId:'default'},
+        {id:'rb10', time:'12:20', label:'ISOMA (Istirahat + Sholat)',     type:'istirahat', soundId:'default'},
+        {id:'rb11', time:'13:00', label:'Jam 11 — Peminatan (OK)',       type:'masuk',     soundId:'default'},
+        {id:'rb12', time:'13:40', label:'Jam 12 — Peminatan (OK)',       type:'masuk',     soundId:'default'},
+        {id:'rb13', time:'14:20', label:'Jam 13 — Penjas (LA)',          type:'masuk',     soundId:'default'},
+        {id:'rb14', time:'15:00', label:'Jam 14 — Penjas (LA)',          type:'masuk',     soundId:'default'},
+        {id:'rb15', time:'15:40', label:'Pulang',                         type:'pulang',    soundId:'default'},
+      ]
+    },
+
+    // ---- KAMIS ----
+    'kamis': {
+      name: 'Kamis',
+      items: [
+        {id:'km1',  time:'07:00', label:'Jam 1 — Literasi / Senam Pagi', type:'masuk',     soundId:'default'},
+        {id:'km2',  time:'07:55', label:'Jam 2 — PAI (SD)',               type:'masuk',     soundId:'default'},
+        {id:'km3',  time:'08:35', label:'Jam 3 — PAI (SD)',               type:'masuk',     soundId:'default'},
+        {id:'km4',  time:'09:15', label:'Istirahat',                      type:'istirahat', soundId:'default'},
+        {id:'km5',  time:'09:35', label:'Jam 5 — PAI (SD)',               type:'masuk',     soundId:'default'},
+        {id:'km6',  time:'10:15', label:'Jam 6 — PW (HN)',                type:'masuk',     soundId:'default'},
+        {id:'km7',  time:'10:55', label:'Jam 7 — PW (HN)',                type:'masuk',     soundId:'default'},
+        {id:'km8',  time:'11:35', label:'Jam 8 — PW (HN)',                type:'masuk',     soundId:'default'},
+        {id:'km9',  time:'12:15', label:'ISOMA (Istirahat + Sholat)',     type:'istirahat', soundId:'default'},
+        {id:'km10', time:'13:00', label:'Jam 10 — PW (HN)',               type:'masuk',     soundId:'default'},
+        {id:'km11', time:'13:40', label:'Jam 11 — PW (HN)',               type:'masuk',     soundId:'default'},
+        {id:'km12', time:'14:20', label:'Jam 12 — PW (HN)',               type:'masuk',     soundId:'default'},
+        {id:'km13', time:'15:00', label:'Jam 13 — PW (HN)',               type:'masuk',     soundId:'default'},
+        {id:'km14', time:'15:40', label:'Pulang',                         type:'pulang',    soundId:'default'},
+      ]
+    },
+
+    // ---- JUMAT ----
+    'jumat': {
+      name: 'Jumat',
+      items: [
+        {id:'jm1', time:'07:00', label:'Jam 1 — Kegiatan Keagamaan',     type:'masuk',     soundId:'default'},
+        {id:'jm2', time:'07:45', label:'Jam 2 — MUNLOK (NV)',             type:'masuk',     soundId:'default'},
+        {id:'jm3', time:'08:30', label:'Jam 3 — BD (HN)',                 type:'masuk',     soundId:'default'},
+        {id:'jm4', time:'09:15', label:'Istirahat',                       type:'istirahat', soundId:'default'},
+        {id:'jm5', time:'09:35', label:'Jam 5 — BD (HN)',                 type:'masuk',     soundId:'default'},
+        {id:'jm6', time:'10:20', label:'Jam 6 — Peminatan (OK)',          type:'masuk',     soundId:'default'},
+        {id:'jm7', time:'11:05', label:'Jam 7 — Peminatan (OK)',          type:'masuk',     soundId:'default'},
+        {id:'jm8', time:'11:50', label:'Pulang',                          type:'pulang',    soundId:'default'},
+      ]
+    },
+
+    // ---- SABTU ----
     'sabtu': {
       name: 'Sabtu',
       items: [
-        {id:'sa1', time:'07:45', label:'Jam Masuk Pertama', type:'masuk', soundId:'default'},
-        {id:'sa2', time:'09:15', label:'Istirahat', type:'istirahat', soundId:'default'},
-        {id:'sa3', time:'09:30', label:'Jam Masuk Kedua', type:'masuk', soundId:'default'},
-        {id:'sa4', time:'10:30', label:'Jam Pulang', type:'pulang', soundId:'default'},
+        {id:'sa1', time:'07:00', label:'Jam Pelajaran 1',  type:'masuk',     soundId:'default'},
+        {id:'sa2', time:'07:45', label:'Jam Pelajaran 2',  type:'masuk',     soundId:'default'},
+        {id:'sa3', time:'08:30', label:'Jam Pelajaran 3',  type:'masuk',     soundId:'default'},
+        {id:'sa4', time:'09:15', label:'Istirahat',        type:'istirahat', soundId:'default'},
+        {id:'sa5', time:'09:35', label:'Jam Pelajaran 4',  type:'masuk',     soundId:'default'},
+        {id:'sa6', time:'10:20', label:'Jam Pelajaran 5',  type:'masuk',     soundId:'default'},
+        {id:'sa7', time:'11:05', label:'Pulang',           type:'pulang',    soundId:'default'},
       ]
     }
+
   },
   sounds: [
     {id:'default', name:'Bell Sekolah Default', type:'default', dataUrl:null}
@@ -659,16 +755,29 @@ const DEFAULT_DATA = {
   activeSoundId: 'default'
 };
 
+const DATA_VERSION = 3; // v3 = jadwal XI RPL per hari
+
 function loadData() {
   try {
     const raw = localStorage.getItem('bell_sekolah_data');
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      // Reset jika versi lama
+      if (!parsed._v || parsed._v < DATA_VERSION) {
+        localStorage.removeItem('bell_sekolah_data');
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+      return parsed;
+    }
   } catch(e) {}
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
 
 function saveData(data) {
-  try { localStorage.setItem('bell_sekolah_data', JSON.stringify(data)); } catch(e) { showToast('<i class="bi bi-exclamation-triangle-fill"></i> Storage penuh, data suara mungkin tidak tersimpan'); }
+  try {
+    data._v = DATA_VERSION; // selalu simpan versi
+    localStorage.setItem('bell_sekolah_data', JSON.stringify(data));
+  } catch(e) { showToast('<i class="bi bi-exclamation-triangle-fill"></i> Storage penuh, data suara mungkin tidak tersimpan'); }
 }
 
 let appData = loadData();
@@ -738,6 +847,31 @@ function toggleMobileNav() {
 function initApp() {
   startClock();
   renderPage('home');
+  // Auto-start alarm sesuai hari ini
+  autoStartAlarm();
+}
+
+function autoStartAlarm() {
+  const DAY_KEYS = [null,'senin','selasa','rabu','kamis','jumat','sabtu']; // 0=Minggu
+  const day = new Date().getDay();
+  const modeKey = DAY_KEYS[day];
+  if(!modeKey || !appData.schedules[modeKey]) return; // Minggu atau mode tidak ada
+  // Cek apakah masih ada jadwal yang belum lewat
+  const now = new Date();
+  const nowMins = now.getHours()*60 + now.getMinutes();
+  const items = appData.schedules[modeKey].items;
+  const hasUpcoming = items.some(it => { const [h,m]=it.time.split(':').map(Number); return h*60+m > nowMins; });
+  if(!hasUpcoming) return; // Semua jadwal sudah lewat
+  selectedModeKey = modeKey;
+  alarmActive = true;
+  lastRungTime = null;
+  document.getElementById('alarm-btn').classList.add('active-alarm');
+  document.getElementById('alarm-btn').innerHTML = '<i class="bi bi-bell-slash-fill"></i> Alarm Aktif';
+  document.getElementById('alarm-status').style.display='block';
+  document.getElementById('active-mode-name').textContent = appData.schedules[modeKey].name;
+  document.getElementById('next-bell-info').style.display='flex';
+  renderTodaySchedule();
+  showToast('<i class="bi bi-bell-fill"></i> Alarm otomatis aktif — ' + appData.schedules[modeKey].name);
 }
 
 function renderPage(page) {
@@ -805,9 +939,11 @@ function renderTodaySchedule() {
 }
 
 function getDefaultModeForToday() {
+  const DAY_KEYS = [null,'senin','selasa','rabu','kamis','jumat','sabtu'];
   const day = new Date().getDay();
-  if(day === 6 && appData.schedules['sabtu']) return 'sabtu';
-  return Object.keys(appData.schedules)[0];
+  const key = DAY_KEYS[day];
+  if(key && appData.schedules[key]) return key;
+  return Object.keys(appData.schedules)[0]; // fallback ke mode pertama
 }
 
 // ===================== ALARM =====================
@@ -887,7 +1023,7 @@ function checkAlarm(now) {
 }
 
 function ringBell(schedItem) {
-  playBellSound(schedItem.soundId || null);
+  playBellSound(schedItem.soundId || null, schedItem.type);
   document.getElementById('ring-title').textContent = schedItem.label;
   document.getElementById('ring-desc').textContent = `Waktu: ${schedItem.time} • ${schedItem.type.charAt(0).toUpperCase()+schedItem.type.slice(1)}`;
   document.getElementById('ring-overlay').classList.add('show');
@@ -898,7 +1034,7 @@ function dismissRing() {
   if(currentAudio) { currentAudio.pause(); currentAudio=null; }
 }
 
-function playBellSound(soundId) {
+function playBellSound(soundId, bellType) {
   const sid = soundId || appData.activeSoundId || 'default';
   const activeSound = appData.sounds.find(s=>s.id===sid) || appData.sounds.find(s=>s.id==='default');
   if(activeSound && activeSound.dataUrl) {
@@ -908,23 +1044,44 @@ function playBellSound(soundId) {
       currentAudio.play().catch(()=>{});
     } catch(e) {}
   } else {
-    // Fallback: generate beep using Web Audio API
-    try {
-      const ctx = new (window.AudioContext||window.webkitAudioContext)();
-      function beep(freq, start, dur) {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.frequency.value = freq;
-        osc.type = 'sine';
-        gain.gain.setValueAtTime(0.3, ctx.currentTime+start);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+start+dur);
-        osc.start(ctx.currentTime+start);
-        osc.stop(ctx.currentTime+start+dur);
-      }
-      beep(880,0,0.3); beep(880,0.35,0.3); beep(880,0.7,0.3); beep(1100,1.1,0.6);
-    } catch(e) {}
+    playSchoolBell(bellType || 'masuk');
   }
+}
+
+function playSchoolBell(type) {
+  try {
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const master = ctx.createGain();
+    master.gain.value = 0.5;
+    master.connect(ctx.destination);
+
+    function strike(freq, t, dur, vol) {
+      const osc  = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type  = 'sine'; osc.frequency.value  = freq;
+      osc2.type = 'sine'; osc2.frequency.value = freq * 2.756; // inharmonic partial
+      const g2 = ctx.createGain(); g2.gain.value = 0.3;
+      osc.connect(gain); osc2.connect(g2); g2.connect(gain);
+      gain.connect(master);
+      gain.gain.setValueAtTime(0, ctx.currentTime+t);
+      gain.gain.linearRampToValueAtTime(vol, ctx.currentTime+t+0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+t+dur);
+      osc.start(ctx.currentTime+t);  osc.stop(ctx.currentTime+t+dur+0.05);
+      osc2.start(ctx.currentTime+t); osc2.stop(ctx.currentTime+t+dur+0.05);
+    }
+
+    if(type === 'istirahat') {
+      // Dua kali dering panjang
+      strike(720, 0.0, 1.8, 0.9); strike(720, 2.0, 1.8, 0.9);
+    } else if(type === 'pulang') {
+      // Tiga kali dering — tanda pulang!
+      strike(680, 0.0, 1.6, 0.9); strike(680, 1.8, 1.6, 0.9); strike(680, 3.6, 1.6, 0.9);
+    } else {
+      // Masuk: satu kali dering pendek tegas
+      strike(820, 0.0, 0.9, 0.9); strike(820, 1.0, 0.9, 0.9);
+    }
+  } catch(e) {}
 }
 
 // ===================== COUNTDOWN =====================
